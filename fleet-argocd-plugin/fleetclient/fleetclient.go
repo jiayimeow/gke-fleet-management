@@ -346,6 +346,9 @@ func (c *FleetSync) listMemberships(ctx context.Context, project string) ([]*fle
 	parent := fmt.Sprintf("projects/%s/locations/-", project)
 	call := c.svc.Projects.Locations.Memberships.List(parent)
 	err := call.Pages(ctx, func(resp *fleet.ListMembershipsResponse) error {
+		if len(resp.Unreachable) > 0 {
+			return fmt.Errorf("unreachable locations detected in ListMemberships: %v", resp.Unreachable)
+		}
 		ret = append(ret, resp.Resources...)
 		return nil
 	})
@@ -376,6 +379,9 @@ func (c *FleetSync) listMembershipBindings(ctx context.Context, project string) 
 	parent := fmt.Sprintf("projects/%s/locations/-/memberships/-", project)
 	call := c.svc.Projects.Locations.Memberships.Bindings.List(parent)
 	err := call.Pages(ctx, func(resp *fleet.ListMembershipBindingsResponse) error {
+		if len(resp.Unreachable) > 0 {
+			return fmt.Errorf("unreachable locations detected in ListMembershipBindings: %v", resp.Unreachable)
+		}
 		ret = append(ret, resp.MembershipBindings...)
 		return nil
 	})
